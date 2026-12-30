@@ -1,0 +1,7 @@
+.DS_Store
+
+# Real bank exports and backups stay off Git (the test samples are made up)
+*.csv
+!tests/fixtures/*.csv
+budgety-*.json
+node_modules/

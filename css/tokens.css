@@ -1,0 +1,174 @@
+/* Design tokens. Every value used in the CSS files comes from here.
+   Copied unchanged from Tippy (its sizes, spacing and text sizes are its reference design's own);
+   Budgety's additions are at the end: category colours, chart sizes and list columns.
+   The starter kit's frame, zone and spacing tokens stay as the grid reference (design-grid-rules.md). */
+
+:root {
+  /* Frame and grid (starter kit; the columns, margin and gutter are used by the grid overlay) */
+  --frame-width: 390px;
+  --frame-height: 844px;
+  --grid-columns: 4;
+  --grid-margin: 16px;
+  --grid-gutter: 16px;
+  --zone-status: 47px;
+  --zone-header: 56px;
+  --zone-tabbar: 56px;
+  --zone-safe-bottom: 34px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Spacing (8pt scale, starter kit) */
+  --space-0-5: 4px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* Reference spacing */
+  --gap-1: 1px;
+  --gap-2: 2px;
+  --gap-3: 3px;
+  --gap-4: 4px;
+  --gap-5: 5px;
+  --gap-6: 6px;
+  --gap-8: 8px;
+  --gap-10: 10px;
+  --gap-12: 12px;
+  --gap-14: 14px;
+  --gap-16: 16px;
+  --gap-17: 17px;
+
+  /* Layout */
+  --column-max: 480px;          /* the window column */
+  --taskbar-clearance: 96px;    /* space kept under the windows for the taskbar */
+  --toast-bottom: 70px;
+  --overlay-alpha-bg: rgba(15, 61, 69, 0.82);
+
+  /* Sizes */
+  --line: 1px;
+  --bevel: 2px;                 /* the 2px bevel borders */
+  --title-height: 30px;
+  --title-button-width: 26px;
+  --title-button-height: 24px;
+  --button-height: 44px;
+  --button-big: 50px;
+  --button-small: 36px;
+  --button-approve-min: 96px;
+  --input-height: 44px;
+  --input-big: 50px;
+  --check-size: 22px;
+  --check-mark: 12px;
+  --radio-dot: 8px;
+  --mini-check: 18px;
+  --tree-box: 18px;
+  --option-height: 44px;
+  --person-height: 48px;
+  --node-height: 44px;
+  --link-height: 32px;
+  --approved-height: 40px;
+  --summary-height: 36px;
+  --tab-height: 46px;
+  --progress-height: 22px;
+  --progress-stripe: 11px;
+  --progress-step: 14px;
+  --icon: 16px;
+  --dither: 2px;
+
+  /* List columns (the reference's grid widths) */
+  --col-time: 56px;
+  --col-added: 76px;
+  --col-amount: 70px;
+  --col-status: 112px;
+  --col-tips: 86px;
+  --col-prep: 76px;
+  --col-role: 108px;
+  --col-add: 70px;
+  --col-log-time: 110px;
+  --col-new-role: 100px;
+  --col-new-add: 64px;
+  --col-postcode: 110px;
+  --col-save: 1.4fr;
+
+  /* Typography */
+  --font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-field: 16px;  /* text in fields: iPhone Safari zooms the page in on anything smaller */
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-24: 24px;
+  --text-30: 30px;
+  --text-40: 40px;
+  --leading: 1.35;
+  --leading-display: 1.15;
+  --leading-none: 1;
+  --tracking-section: 0.06em;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* Colours (the reference's palette; one look in both light and dark system settings) */
+  --desk: #0F3D45;
+  --face: #E9DFCF;
+  --hi: #FFFFFF;
+  --hi2: #F7F1E6;
+  --shadow: #8C8270;
+  --ink: #1B1B1B;
+  --paper: #FBF6EE;
+  --white: #FFFFFF;
+  --red: #C9302C;
+  --red-dk: #8E1B18;
+  --red-xdk: #5E1210;
+  --red-lt: #F08A85;
+  --green: #2E9E4F;
+  --green-ink: #1E6B35;
+  --yellow: #F6B70F;
+  --info: #FCE7A6;
+  --blue: #2C7FB8;
+  --muted: #4A443B;
+  --warn: #8A4B00;
+  --sel: #0F3D45;
+  --err-bg: #F9D9D6;
+  --tab-dither: #F4ECE1;
+
+  /* Grid overlay colours */
+  --overlay-column: rgba(216, 90, 48, 0.12);
+  --overlay-line: rgba(216, 90, 48, 0.5);
+  --overlay-text: #993c1d;
+
+  /* ---------- Budgety ---------- */
+  /* Category colours: charts use only these, from the palette above */
+  --cat-1: #C9302C;   /* red */
+  --cat-2: #2C7FB8;   /* blue */
+  --cat-3: #2E9E4F;   /* green */
+  --cat-4: #F6B70F;   /* yellow */
+  --cat-5: #0F3D45;   /* desk teal */
+  --cat-6: #8A4B00;   /* warn brown */
+  --cat-7: #8C8270;   /* shadow */
+  --cat-8: #F08A85;   /* red-lt */
+
+  /* Charts */
+  --donut-size: 176px;
+  --chart-height: 150px;
+  --split-bar-height: 28px;
+  --swatch: 36px;
+  --dot: 12px;
+  --emoji: 18px;
+
+  /* List columns */
+  --col-date: 52px;
+  --col-money: 96px;
+  --col-check: 40px;
+  --col-pct: 48px;
+  --col-rank: 24px;
+  --col-move: 84px;
+  --col-field: 132px;
+
+  color-scheme: light;
+}
