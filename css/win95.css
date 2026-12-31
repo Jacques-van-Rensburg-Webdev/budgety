@@ -338,6 +338,8 @@ button.lrow:hover .muted, button.lrow:focus-visible .muted, .lrow.is-today .mute
   font-weight: var(--weight-bold);
 }
 .ico { flex: none; width: var(--icon); height: var(--icon); }
+/* Five keys: icon above the label, so each fits in a fifth of a 390 pt screen */
+.app-tabbar .tab { flex-direction: column; gap: var(--gap-2); padding: var(--gap-4) var(--gap-2); font-size: var(--text-12); }
 
 /* ---------- Dialog overlay and toast ---------- */
 .overlay {

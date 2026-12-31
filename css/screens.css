@@ -1,4 +1,4 @@
-/* Screen details: list columns, charts and the small layouts of Home, Spending, Bills, More and
+/* Screen details: list columns, charts and the small layouts of Home, Plan, Spending, Bills, More and
    the dialogs. Every value comes from tokens.css. */
 
 /* ---------- Helpers ---------- */
@@ -109,6 +109,12 @@
 .suggest:last-child, .change:last-child { border-bottom: 0; }
 .suggest > .row:first-child, .change > .tag { align-self: flex-start; }
 .ended-row { min-height: var(--person-height); padding: var(--gap-4) 0; border-bottom: var(--line) dotted var(--shadow); }
+
+/* ---------- Plan ---------- */
+.cols-plan { grid-template-columns: minmax(0, 1fr) var(--col-money) var(--col-money); }
+.plan-item { gap: var(--gap-8); min-height: var(--option-height); border-bottom: var(--line) dotted var(--shadow); font-size: var(--text-14); }
+.plan-item:last-child { border-bottom: 0; }
+.steps { margin: 0; padding-left: var(--gap-16); display: flex; flex-direction: column; gap: var(--gap-8); font-size: var(--text-14); }
 
 /* ---------- More ---------- */
 .cols-import { grid-template-columns: minmax(0, 1fr) var(--col-pct) auto; }

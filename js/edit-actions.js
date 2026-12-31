@@ -1,11 +1,12 @@
-// What the buttons on Bills and More (and their dialogs) do: bills, salary and split settings,
-// categories, rules, imports and backups.
+// What the buttons on Bills, Plan and More (and their dialogs) do: bills, plan settings, checklist
+// ticks, categories, rules, imports and backups.
 
 import * as ops from './ops.js';
 import { parseEuro } from './money.js';
-import { computeSplit, TEMPLATE_50_30_20 } from './split.js';
+import { TEMPLATE_50_30_20 } from './plan.js';
+import { toggleCheck } from './track.js';
 import { todayIso } from './dates.js';
-import { bills, categories, imports, rules, saveSettings, settings } from './data.js';
+import { bills, categories, checks, currentPlan, imports, rules, saveChecks, saveSettings, settings } from './data.js';
 import { cleanIban } from './csv.js';
 import { ui } from './ui-state.js';
 import { showToast } from './ui.js';
@@ -21,13 +22,13 @@ const optionalCents = (text) => (String(text).trim() ? parseEuro(text) : null);
 export const EDIT_ACTIONS = {
   // ---------- Bills
   'bills-check': () => { ui.billsChecked = ops.checkBills().length; },
-  'bill-confirm': (el) => { ops.updateBill(el.dataset.id, { status: 'confirmed' }); showToast('Added to bills. The split now includes it.'); },
+  'bill-confirm': (el) => { ops.updateBill(el.dataset.id, { status: 'confirmed' }); showToast('Added to bills. The plan now includes it.'); },
   'bill-dismiss': (el) => { ops.updateBill(el.dataset.id, { status: 'dismissed' }); showToast('Okay, not a bill. It won’t be suggested again.'); },
   'bill-end': (el) => {
     const id = el.dataset.from === 'dialog' ? ui.dialog.id : el.dataset.id;
     ops.updateBill(id, { status: 'ended' });
     if (el.dataset.from === 'dialog') ui.dialog = null;
-    showToast('Bill ended. Its money is free in the split.');
+    showToast('Bill ended. Its money is free in the plan.');
   },
   'bill-restart': (el) => { ops.updateBill(el.dataset.id, { status: 'confirmed', missingAck: null }); showToast('Bill started again.'); },
   'price-accept': (el) => { ops.updateBill(el.dataset.id, { expectedCents: Number(el.dataset.cents), priceAck: el.dataset.txn }); showToast('Amount updated.'); },
@@ -52,10 +53,11 @@ export const EDIT_ACTIONS = {
   },
   'bill-delete': () => { ops.removeBill(ui.dialog.id); ui.dialog = null; showToast('Bill deleted.'); },
 
-  // ---------- Salary and split
+  // ---------- Plan settings
+  'goto-plan': (el, go) => { go('plan'); return false; },
   'set-503020': () => {
     saveSettings({ savingsMode: 'percent', savingsValue: TEMPLATE_50_30_20 });
-    showToast('50/30/20: 20% of what’s left after bills goes to savings.');
+    showToast(`50/30/20: at least ${TEMPLATE_50_30_20}% of your income goes to savings.`);
   },
   'settings-save': () => {
     const salary = String(val('set-salary')).trim() ? parseEuro(val('set-salary')) : 0;
@@ -65,17 +67,17 @@ export const EDIT_ACTIONS = {
     const savings = mode === 'percent' ? Number(String(savingsText).replace(',', '.')) : parseEuro(savingsText || '0');
     const buffer = Number(String(val('set-buffer')).replace(',', '.'));
     const box = document.getElementById('split-err');
-    const problem = Number.isNaN(salary) ? 'Enter your salary as a number, like 2.800,00.'
+    const problem = Number.isNaN(salary) ? 'Enter your income as an amount, like 2.134,00.'
       : !Number.isInteger(payday) || payday < 1 || payday > 31 ? 'Payday is a day of the month, from 1 to 31.'
         : Number.isNaN(savings) || savings < 0 || (mode === 'percent' && savings > 100) ? (mode === 'percent' ? 'Savings are a share from 0 to 100%.' : 'Enter the savings amount, like 300,00.')
-          : Number.isNaN(buffer) || buffer < 0 || buffer > 50 ? 'The buffer is a share from 0 to 50%.' : '';
+          : Number.isNaN(buffer) || buffer < 0 || buffer > 50 ? 'The buffer is a share of your income, from 0 to 50%.' : '';
     if (problem) { box.innerHTML = `<div class="err" role="alert">${problem}</div>`; return false; }
     const ibans = val('set-ibans').split(/[\n,;]+/).map(cleanIban).filter(Boolean);
     const before = settings().ownIbans.join();
     saveSettings({ netSalaryCents: salary, paydayDayOfMonth: payday, savingsMode: mode, savingsValue: mode === 'percent' ? savings : savings, bufferPercent: buffer, ownIbans: ibans });
     if (before !== ibans.join()) ops.markTransfers();
-    const split = computeSplit(settings(), bills());
-    showToast(split.error ? split.error : 'Saved.');
+    const { plan } = currentPlan();
+    showToast(plan.error ? plan.error : 'Saved. Your plan is updated.');
     return undefined;
   },
 
@@ -98,6 +100,7 @@ export const EDIT_ACTIONS = {
       type: cur?.locked ? cur.type : val('cat-type'),
       parentId: cur?.locked ? null : val('cat-parent') || null,
       monthlyBudgetCents: budget || null,
+      need: val('cat-need') === 'need',
     };
     if (cur) ops.updateCategory(cur.id, fields);
     else ops.addCategory(fields);
@@ -169,11 +172,12 @@ export const EDIT_ACTIONS = {
 
 export const EDIT_CHANGES = {
   'set-mode': (el) => {
-    const s = settings();
-    if (el.value === s.savingsMode) return;
-    const split = computeSplit(s, bills());
-    saveSettings({ savingsMode: el.value, savingsValue: el.value === 'percent' ? TEMPLATE_50_30_20 : (split.savings || 0) });
+    if (el.value === settings().savingsMode) return;
+    const { plan } = currentPlan();
+    saveSettings({ savingsMode: el.value, savingsValue: el.value === 'percent' ? TEMPLATE_50_30_20 : (plan.saveMin || 0) });
   },
+  // A tick on the payday or Monday checklist (Home).
+  check: (el) => { saveChecks(toggleCheck(checks(), el.dataset.key, el.dataset.list, el.dataset.id)); },
 };
 
 export async function readRestoreFile(file) {

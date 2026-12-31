@@ -2,10 +2,10 @@
 // (price up, missing, ended).
 
 import { FREQUENCIES, billChanges } from '../recurring.js';
-import { billsSum, withBuffer } from '../split.js';
+import { billsSum, roundUp10 } from '../plan.js';
 import { money } from '../money.js';
 import { deDate, todayIso } from '../dates.js';
-import { allTxns, bills, categories, settings } from '../data.js';
+import { allTxns, bills, categories } from '../data.js';
 import { ui } from '../ui-state.js';
 import { ICON, empty, esc, win } from '../ui.js';
 
@@ -61,11 +61,10 @@ export function viewBills() {
   const suggested = all.filter((b) => b.status === 'suggested');
   const ended = all.filter((b) => b.status === 'ended');
   const sum = billsSum(all);
-  const buffer = settings().bufferPercent;
   const changes = billChanges(all, allTxns(), todayIso());
   const top = win('Monthly bills', '<span>Your bills cost each month:</span>'
     + `<div class="lcd">${esc(money(sum))}</div>`
-    + `<span class="small muted">With the ${esc(buffer)}% buffer, the split keeps ${esc(money(withBuffer(sum, buffer)))} for bills. Quarterly and yearly bills count as their monthly share.</span>`
+    + `<span class="small muted">Your plan keeps ${esc(money(roundUp10(sum)))} a month in the Bills Space (rounded up to the next 10 €). Quarterly and yearly bills count as their monthly share.</span>`
     + (ui.billsChecked !== null ? `<div class="info small">${ui.billsChecked ? `Found ${ui.billsChecked} new ${ui.billsChecked === 1 ? 'bill' : 'bills'}. Check them below.` : 'No new bills found.'}</div>` : '')
     + '<div class="cols-2"><button type="button" class="btn" data-act="bill-new">+ Add a bill</button><button type="button" class="btn" data-act="bills-check">Check for bills</button></div>',
   { icon: ICON.bill });

@@ -55,7 +55,7 @@ img, svg { display: block; }
   max-width: var(--column-max);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--gap-4);
 }
 

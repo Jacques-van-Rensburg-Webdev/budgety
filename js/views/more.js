@@ -1,8 +1,8 @@
-// More: Import CSV, salary and split settings, categories (folder tree), rules, export and backup,
+// More: Import CSV, plan settings, categories (folder tree), rules, export and backup,
 // and storage use.
 
 import { TYPES, countMatches, sortRules } from '../categorise.js';
-import { TEMPLATE_50_30_20 } from '../split.js';
+import { TEMPLATE_50_30_20, isNeed } from '../plan.js';
 import { bytesUsed, QUOTA_BYTES, saveError } from '../store.js';
 import { euro, money } from '../money.js';
 import { deDate } from '../dates.js';
@@ -24,18 +24,19 @@ function importWindow() {
 function splitWindow() {
   const s = settings();
   const pct = s.savingsMode === 'percent';
-  return win('Salary and split',
-    '<fieldset class="group"><legend>Salary</legend><div class="cols-2">'
-    + `<label class="lab"><span class="small">Net salary (€ a month)</span><input class="input money" id="set-salary" data-keep inputmode="decimal" placeholder="0,00" value="${s.netSalaryCents ? esc(euro(s.netSalaryCents)) : ''}"></label>`
+  return win('Plan settings',
+    '<fieldset class="group"><legend>Income</legend><div class="cols-2">'
+    + `<label class="lab"><span class="small">Net income (€ a month)</span><input class="input money" id="set-salary" data-keep inputmode="decimal" placeholder="0,00" value="${s.netSalaryCents ? esc(euro(s.netSalaryCents)) : ''}"></label>`
     + `<label class="lab"><span class="small">Payday (day of month)</span><input class="input money" id="set-payday" data-keep inputmode="numeric" value="${esc(s.paydayDayOfMonth)}"></label></div>`
-    + '<span class="xs muted">The split runs from payday to payday. Payday after the 15th counts for the next month.</span></fieldset>'
+    + '<span class="xs muted">The plan runs from payday to payday. Payday after the 15th counts for the next month.</span></fieldset>'
     + '<fieldset class="group"><legend>Savings</legend>'
     + `<div class="grid2"><label class="opt"><input type="radio" class="ck radio" name="set-mode" value="percent"${pct ? ' checked' : ''} data-act="set-mode"><span>A share (%)</span></label>`
     + `<label class="opt"><input type="radio" class="ck radio" name="set-mode" value="fixed"${pct ? '' : ' checked'} data-act="set-mode"><span>Save first (€)</span></label></div>`
-    + `<label class="lab"><span class="small">${pct ? 'Share of what’s left after bills (%)' : 'Amount to save each month (€)'}</span><input class="input" id="set-savings" data-keep inputmode="decimal" value="${esc(pct ? s.savingsValue : euro(s.savingsValue || 0))}"></label>`
-    + `<button type="button" class="btn sm" data-act="set-503020">Use 50/30/20 (save ${TEMPLATE_50_30_20}%)</button></fieldset>`
-    + '<fieldset class="group"><legend>Bills buffer</legend>'
-    + `<label class="lab"><span class="small">Extra kept for bills, for price rises (%)</span><input class="input" id="set-buffer" data-keep inputmode="decimal" value="${esc(s.bufferPercent)}"></label></fieldset>`
+    + `<label class="lab"><span class="small">${pct ? 'Save at least this share of your income (%)' : 'Save at least this much each month (€)'}</span><input class="input" id="set-savings" data-keep inputmode="decimal" value="${esc(pct ? s.savingsValue : euro(s.savingsValue || 0))}"></label>`
+    + `<button type="button" class="btn sm" data-act="set-503020">Use 50/30/20 (save ${TEMPLATE_50_30_20}%)</button>`
+    + '<div class="xs muted">Whatever the other Spaces don’t need goes to savings too.</div></fieldset>'
+    + '<fieldset class="group"><legend>Buffer</legend>'
+    + `<label class="lab"><span class="small">Kept for yearly bills, repairs and surprises (% of income)</span><input class="input" id="set-buffer" data-keep inputmode="decimal" value="${esc(s.bufferPercent)}"></label></fieldset>`
     + '<fieldset class="group"><legend>My own accounts</legend>'
     + `<label class="lab"><span class="small">IBANs of your other accounts, one per line. Money moved between them is a transfer, not spending.</span><textarea class="input textarea" id="set-ibans" data-keep rows="3" placeholder="DE00 0000 0000 0000 0000 00">${esc((s.ownIbans || []).join('\n'))}</textarea></label></fieldset>`
     + '<div id="split-err"></div>'
@@ -49,7 +50,7 @@ function categoryTree() {
   const counts = new Map();
   allTxns().forEach((t) => { if (t.categoryId) counts.set(t.categoryId, (counts.get(t.categoryId) || 0) + 1); });
   const label = (c) => `<span class="grow ellipsis">${esc(c.icon || '')} ${esc(c.name)}</span>`
-    + `${c.monthlyBudgetCents ? `<span class="xs muted num">${esc(money(c.monthlyBudgetCents))}</span>` : ''}<span class="tag grey">${esc(TYPES[c.type])}</span>`;
+    + `${c.monthlyBudgetCents ? `<span class="xs muted num">${esc(money(c.monthlyBudgetCents))}</span>` : ''}<span class="tag grey">${esc(c.type === 'spending' ? (isNeed(c.parentId ? cats.find((x) => x.id === c.parentId) : c) ? 'Need' : 'Want') : TYPES[c.type])}</span>`;
   const node = (c) => {
     const kids = cats.filter((k) => k.parentId === c.id);
     const open = ui.open[c.id];
@@ -62,7 +63,7 @@ function categoryTree() {
       + '</div>';
   };
   return win('Categories', `<div class="sunken tree">${tops.map(node).join('')}</div>`
-    + '<span class="xs muted">Tap a category to rename it, change its colour, icon, type or budget, merge it or delete it.</span>'
+    + '<span class="xs muted">Tap a category to rename it, change its colour, icon, type, need or want, or budget, merge it or delete it. Needs come out of Everyday in your plan, wants out of Spending money.</span>'
     + '<button type="button" class="btn" data-act="cat-new">+ Add category</button>',
   { grey: true, id: 'more-categories', status: `${cats.length} categories` });
 }

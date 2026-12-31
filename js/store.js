@@ -4,6 +4,7 @@
 //   'rules'           { list: [Rule] }
 //   'bills'           { list: [RecurringBill] }
 //   'imports'         { list: [Import] }
+//   'checks'          { [periodKey]: { payday | week-<date>: { [space]: true } } }   checklist ticks
 //   'txns/<YYYY-MM>'  { list: [Transaction] }   one entry per month, so a month loads on its own
 // Screens read through data.js and write with set(). Nothing is sent anywhere.
 

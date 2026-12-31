@@ -4,7 +4,7 @@
 // - The DM Sans font (Google Fonts): the saved copy first, refreshed in the background.
 // When adding a file to the app, add it to APP_FILES so it's available offline from the first visit.
 
-const CACHE = 'budgety-v1';
+const CACHE = 'budgety-v2';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 const APP_FILES = [
@@ -32,11 +32,12 @@ const APP_FILES = [
   'js/grid-overlay.js',
   'js/money.js',
   'js/ops.js',
+  'js/plan.js',
   'js/recurring.js',
   'js/share.js',
-  'js/split.js',
   'js/stats.js',
   'js/store.js',
+  'js/track.js',
   'js/ui-state.js',
   'js/ui.js',
   'js/views/bills.js',
@@ -44,6 +45,7 @@ const APP_FILES = [
   'js/views/home.js',
   'js/views/import-dialog.js',
   'js/views/more.js',
+  'js/views/plan.js',
   'js/views/spending.js',
   'js/views/txn-dialog.js',
 ];

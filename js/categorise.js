@@ -7,23 +7,24 @@
 // 3. Built-in rules.
 // 4. No match: uncategorised (categoryId null), for the inbox. No guessing.
 
-// type: bill · spending · savings · income. color: one of the 8 --cat-* tokens.
+// type: bill · spending · savings · income. color: one of the 8 --cat-* tokens. need: a spending
+// category's money comes from Everyday (true) or Spending money (false) in the plan.
 export const STARTER_CATEGORIES = [
   { id: 'rent', name: 'Rent', type: 'bill', color: 1, icon: '🏠' },
   { id: 'utilities', name: 'Utilities', type: 'bill', color: 6, icon: '💡' },
   { id: 'phone', name: 'Phone and internet', type: 'bill', color: 2, icon: '📱' },
   { id: 'insurance', name: 'Insurance', type: 'bill', color: 5, icon: '🛡️' },
   { id: 'subscriptions', name: 'Subscriptions', type: 'bill', color: 8, icon: '🔁' },
-  { id: 'transport', name: 'Transport', type: 'spending', color: 2, icon: '🚆' },
-  { id: 'groceries', name: 'Groceries', type: 'spending', color: 3, icon: '🛒' },
-  { id: 'eating-out', name: 'Eating out', type: 'spending', color: 4, icon: '🍽️' },
-  { id: 'shopping', name: 'Shopping', type: 'spending', color: 1, icon: '🛍️' },
-  { id: 'health', name: 'Health', type: 'spending', color: 8, icon: '💊' },
-  { id: 'fun', name: 'Fun', type: 'spending', color: 5, icon: '🎉' },
-  { id: 'gifts', name: 'Gifts', type: 'spending', color: 6, icon: '🎁' },
+  { id: 'transport', name: 'Transport', type: 'spending', need: true, color: 2, icon: '🚆' },
+  { id: 'groceries', name: 'Groceries', type: 'spending', need: true, color: 3, icon: '🛒' },
+  { id: 'eating-out', name: 'Eating out', type: 'spending', need: false, color: 4, icon: '🍽️' },
+  { id: 'shopping', name: 'Shopping', type: 'spending', need: false, color: 1, icon: '🛍️' },
+  { id: 'health', name: 'Health', type: 'spending', need: true, color: 8, icon: '💊' },
+  { id: 'fun', name: 'Fun', type: 'spending', need: false, color: 5, icon: '🎉' },
+  { id: 'gifts', name: 'Gifts', type: 'spending', need: false, color: 6, icon: '🎁' },
   { id: 'savings', name: 'Savings', type: 'savings', color: 3, icon: '🐷' },
   { id: 'income', name: 'Income', type: 'income', color: 3, icon: '💶', locked: true },
-  { id: 'other', name: 'Other', type: 'spending', color: 7, icon: '📦' },
+  { id: 'other', name: 'Other', type: 'spending', need: false, color: 7, icon: '📦' },
 ].map((c) => ({ parentId: null, ...c }));
 
 export const TYPES = { bill: 'Bill', spending: 'Spending', savings: 'Savings', income: 'Income' };

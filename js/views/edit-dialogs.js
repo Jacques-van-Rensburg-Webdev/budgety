@@ -1,8 +1,10 @@
-// Dialogs for editing: a category (name, icon, colour, type, parent, budget, merge, delete), a
+// Dialogs for editing: a category (name, icon, colour, type, parent, need or want, budget, merge,
+// delete), a
 // rule, a bill, and "Are you sure?" questions.
 
 import { ICONS, TYPES, countMatches } from '../categorise.js';
 import { FREQUENCIES } from '../recurring.js';
+import { isNeed } from '../plan.js';
 import { euro, money } from '../money.js';
 import { allTxns, bills, categories, rules } from '../data.js';
 import { ICON, categoryOptions, esc, win } from '../ui.js';
@@ -25,6 +27,7 @@ export function viewCategoryDialog(d) {
     + `<label class="lab"><span class="small">Type</span><select class="input" id="cat-type" data-keep${c.locked ? ' disabled' : ''}>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}"${c.type === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`
     + `<label class="lab"><span class="small">Inside</span><select class="input" id="cat-parent" data-keep${hasKids || c.locked ? ' disabled' : ''}><option value="">Top level</option>${parents.map((p) => `<option value="${esc(p.id)}"${c.parentId === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>`
     + '</div>'
+    + `<label class="lab"><span class="small">Need or want (for Spending categories${c.parentId ? '; this one follows its parent' : ''})</span><select class="input" id="cat-need" data-keep${c.parentId ? ' disabled' : ''}><option value="need"${isNeed(c) ? ' selected' : ''}>Need: comes out of Everyday</option><option value="want"${isNeed(c) ? '' : ' selected'}>Want: comes out of Spending money</option></select></label>`
     + `<label class="lab"><span class="small">Monthly budget (€, optional)</span><input class="input" id="cat-budget" data-keep inputmode="decimal" placeholder="No budget" value="${c.monthlyBudgetCents ? esc(euro(c.monthlyBudgetCents)) : ''}"></label>`
     + '<span class="xs muted">Bills are found in Bill categories; Savings and Income don’t count as spending.</span>'
     + err(d) + saveRow('cat-save')

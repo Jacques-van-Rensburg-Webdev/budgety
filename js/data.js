@@ -1,9 +1,10 @@
 // Reading and saving Budgety's data, on top of store.js: settings, categories, rules, bills,
-// imports and the transactions (one store entry per month). No HTML here.
+// imports, checklist ticks and the transactions (one store entry per month), and the current plan.
+// No HTML here.
 
 import * as store from './store.js';
 import { BUILTIN_RULES, STARTER_CATEGORIES } from './categorise.js';
-import { DEFAULT_PLAN } from './split.js';
+import { DEFAULT_PLAN, billsSum, categoryAverages, computePlan } from './plan.js';
 import { monthOf } from './dates.js';
 
 export const genId = () => Math.random().toString(36).slice(2, 10);
@@ -25,6 +26,9 @@ export const saveCategories = (list) => store.set('categories', { list });
 export const saveRules = (list) => store.set('rules', { list });
 export const saveBills = (list) => store.set('bills', { list });
 export const saveImports = (list) => store.set('imports', { list });
+
+export const checks = () => store.get('checks') || {};
+export const saveChecks = (value) => store.set('checks', value);
 
 export const categoryById = (id) => categories().find((c) => c.id === id) || null;
 
@@ -70,4 +74,17 @@ export function removeTxns(ids) {
     entries[k] = kept.length ? { list: kept } : null;
   });
   if (Object.keys(entries).length) store.setMany(entries);
+}
+
+// ---------- The plan, from the settings, the confirmed bills and the statements
+
+let planCache = { version: -1, value: null };
+// -> { plan (from computePlan), avg (from categoryAverages) }
+export function currentPlan() {
+  if (planCache.version === store.getVersion()) return planCache.value;
+  const b = bills();
+  const avg = categoryAverages(allTxns(), categories(), b);
+  const value = { plan: computePlan(settings(), { billsCents: billsSum(b), cats: avg.list }), avg };
+  planCache = { version: store.getVersion(), value };
+  return value;
 }

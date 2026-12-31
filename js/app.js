@@ -1,4 +1,4 @@
-// Entry: the tabs (#/home, #/spending, #/bills, #/more), rendering the current screen and the open
+// Entry: the tabs (#/home, #/plan, #/spending, #/bills, #/more), rendering the current screen and the open
 // dialog, and the taskbar. Every redraw comes from a tap (the data is on this device only), so it
 // happens straight away; typed values in fields marked data-keep, and the focused field (with its
 // cursor), survive it.
@@ -8,6 +8,7 @@ import { ui } from './ui-state.js';
 import { ICON } from './ui.js';
 import { initActions } from './actions.js';
 import { viewHome } from './views/home.js';
+import { viewPlan } from './views/plan.js';
 import { viewSpending } from './views/spending.js';
 import { viewBills } from './views/bills.js';
 import { viewMore } from './views/more.js';
@@ -17,6 +18,7 @@ import { viewBillDialog, viewCategoryDialog, viewConfirmDialog, viewRuleDialog }
 
 const TABS = [
   ['home', 'Home', ICON.home, viewHome],
+  ['plan', 'Plan', ICON.plan, viewPlan],
   ['spending', 'Spending', ICON.chart, viewSpending],
   ['bills', 'Bills', ICON.bill, viewBills],
   ['more', 'More', ICON.more, viewMore],

@@ -115,6 +115,15 @@ export function paymentsOf(bill, txns) {
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
+// Is a transaction a payment to one of the confirmed bills? Same matching as paymentsOf, built
+// once for many transactions.
+export function billMatcher(bills) {
+  const confirmed = bills.filter((b) => b.status === 'confirmed');
+  const keys = new Set(confirmed.map((b) => b.key).filter(Boolean));
+  const names = confirmed.map((b) => nameKey(b.counterparty)).filter(Boolean);
+  return (t) => t.amountCents < 0 && !t.isTransfer && (keys.has(billKey(t)) || names.some((n) => nameKey(whoOf(t)).includes(n)));
+}
+
 // After an import: saved bills get their latest payment date, and bills not seen before are
 // added as 'suggested'. Dismissed bills stay dismissed. -> { bills, added }
 export function refreshBills(bills, txns, categories, { today = null, newId = () => Math.random().toString(36).slice(2, 10) } = {}) {
